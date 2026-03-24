@@ -1,5 +1,5 @@
 ﻿Model,Standard WER (%),Lattice WER (%),Lattice Accepts,Total Sub Errors (std),WER Reduction %
-Model i,0.36,0.36,1,0,0.0
+Model i,0.36,0.36,1,0,0
 Model H,3.31,1.47,19,14,55.79
 Model k,10.5,3.56,50,47,66.09
 Model l,10.66,2.93,62,56,72.53
