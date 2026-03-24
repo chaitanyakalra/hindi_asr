@@ -1,0 +1,156 @@
+# Q3 — Hindi Spelling Classifier: Implementation Plan
+
+## Background
+
+177,508 unique Hindi words must be classified as **correct** or **incorrect** spelling, each with a **confidence score** (high / medium / low) and a brief reason.
+
+**Key constraint:** English words spoken in conversation are transcribed in Devanagari (e.g. "computer" → कंप्यूटर). These count as **correct**.
+
+**Data profile discovered:**
+| Segment | Count | % |
+|---|---|---|
+| Total words | 177,508 | 100% |
+| Has attached punctuation | 20,612 | 11.6% |
+| Has digits | 619 | 0.35% |
+| Pure Devanagari (hard cases) | ~156,000 | 87.9% |
+| Has space (multi-word) | 24 | 0.01% |
+
+---
+
+## Proposed Changes
+
+### Component 1 — Classifier Script
+
+#### [NEW] [q3_spelling_classifier.py](file:///c:/Users/Chaitanya.Kalra/github/hindi_asr/q3_spelling_classifier.py)
+
+A **5-layer pipeline** where each word is assigned a label + confidence by the first layer that resolves it:
+
+**Layer 1 — Hard Incorrect (confidence: HIGH)**  
+Words that are *definitely* errors regardless of linguistic content:
+- Contains attached punctuation: `.,;:!?।॥…` (e.g. `समझो.`, `टेके।`)
+- Contains digits (e.g. `12वें` → ambiguous but flagged)
+- Length = 1 single character (not a real word)
+- Contains non-Devanagari Unicode ranges (e.g. Latin, Arabic, symbols)
+- Starts or ends with a Halant `्` (impossible in valid Devanagari)
+
+**Layer 2 — Dictionary Lookup (confidence: HIGH)**  
+Match against a **curated Hindi wordlist** built from:
+- [Kaggle Hindi Wordlist](https://raw.githubusercontent.com/ManifoldScholar/manifold/master/client/public/static/data/hi.txt) — ~10k common words
+- IndicNLP's stopword + function word lists
+- Common verb stems + inflections from hardcoded suffix expansion
+
+Words matching the dictionary → `correct_spelling`, HIGH confidence.
+
+> [!NOTE]
+> We do NOT rely on a single dictionary alone. The dictionary is a high-precision positive signal. Words missing from it fall to later layers.
+
+**Layer 3 — Devanagari Orthographic Rules (confidence: MEDIUM)**  
+Rules derived from Unicode Devanagari block specifications:
+- **Matra sequence validity**: no two vowel matras in a row (e.g. `ािी` is impossible)
+- **Halant rule**: `्` (U+094D) must be followed by a consonant, not a vowel/matra
+- **Chandrabindu / Anusvara**: valid placement checks
+- **No stray nuktas** in non-Urdu words: `़` (U+093C) only on specific base consonants
+
+Words passing all rules → `correct_spelling`, MEDIUM confidence.  
+Words failing any rule → `incorrect_spelling`, MEDIUM confidence.
+
+**Layer 4 — Transliterated-English Heuristics (confidence: MEDIUM)**  
+Words that look phonetically like English borrowings:
+- Contain Devanagari representations of foreign phonemes (क्ष़, फ़, ज़, ड़)
+- Match common English-to-Devanagari phoneme patterns (e.g. `-शन` for "-tion", `-tion` → `-शन`)
+- Word ends in common borrowed suffixes: `-िंग` ("-ing"), `-र` ("-er"), `-ल` ("-al")
+
+Such words → `correct_spelling`, MEDIUM confidence (they may be phonetic variants, not errors).
+
+**Layer 5 — Fallback (confidence: LOW)**  
+Words not resolved by above layers. These are the ambiguous cases — passed for manual review.
+
+---
+
+### Component 2 — Output Files
+
+#### [NEW] `resultsQ3/q3_spelling_results.csv`  
+Columns: `word`, `label`, `confidence`, `reason`
+
+#### [NEW] `resultsQ3/q3_spelling_results_bom.csv`  
+Same file re-saved as UTF-8 with BOM for Excel / Google Sheets import.
+
+#### [NEW] `resultsQ3/q3_low_confidence_review.csv`  
+40–50 low-confidence words with columns: `word`, `system_label`, `manual_label`, `correct` (bool)
+
+---
+
+### Component 3 — Jupyter Notebook
+
+#### [NEW] [q3-spelling-classifier.ipynb](file:///c:/Users/Chaitanya.Kalra/github/hindi_asr/q3-spelling-classifier.ipynb)
+
+Full write-up notebook containing:
+- **Part (a):** Approach description + final correct/incorrect counts
+- **Part (b):** Sample of words with confidence + reason
+- **Part (c):** Manual review of 40–50 low-confidence words, accuracy analysis
+- **Part (d):** 2+ word categories where the system is unreliable + explanation
+
+---
+
+## Verification Plan
+
+### Automated Tests
+
+```powershell
+# 1. Run the classifier end-to-end
+cd c:\Users\Chaitanya.Kalra\github\hindi_asr
+python q3_spelling_classifier.py
+
+# Expected: prints summary like:
+#   Total: 177508 | Correct: XXXXX | Incorrect: XXXXX
+#   HIGH: XXXXX | MEDIUM: XXXXX | LOW: XXXXX
+#   Results saved to resultsQ3/q3_spelling_results_bom.csv
+```
+
+```powershell
+# 2. Spot-check: words that MUST be incorrect (hard rules)
+python -c "
+import pandas as pd
+df = pd.read_csv('resultsQ3/q3_spelling_results.csv')
+checks = ['समझो.', 'टेके।', 'रोधरवप', 'ज़ज्']
+for w in checks:
+    row = df[df['word']==w]
+    print(w, row[['label','confidence','reason']].values if len(row) else 'NOT FOUND')
+"
+```
+
+```powershell
+# 3. Spot-check: words that MUST be correct
+python -c "
+import pandas as pd
+df = pd.read_csv('resultsQ3/q3_spelling_results.csv')
+checks = ['पौराणिक', 'पायलटों', 'वर्षीय', 'अरमान', 'पछाड़']
+for w in checks:
+    row = df[df['word']==w]
+    print(w, row[['label','confidence','reason']].values if len(row) else 'NOT FOUND')
+"
+```
+
+### Manual Verification
+
+Open `resultsQ3/q3_spelling_results_bom.csv` in Excel and verify:
+1. Hindi characters render correctly (not garbled) — UTF-8 BOM fix applied
+2. Every word has a `label` of either `correct_spelling` or `incorrect_spelling`
+3. Every word has a `confidence` of `high`, `medium`, or `low`
+4. Spot-check 10–15 words you know visually
+
+---
+
+## Key Design Decisions
+
+> [!IMPORTANT]
+> **Dictionary coverage is intentionally imperfect.** Hindi has a very large vocabulary (inflected forms, compound words, proper nouns). Words not in the dictionary are NOT automatically incorrect — they fall to morphological rules, which is appropriate.
+
+> [!IMPORTANT]
+> **Transliterated English is treated as correct** per the task guidelines. The heuristic in Layer 4 biases toward `correct_spelling` for phonetically plausible foreign-sounding words.
+
+> [!WARNING]
+> **Proper nouns** are a known weak point. Names like `निको`, `येनर` look like misspellings but may be valid names. These will likely land in LOW confidence.
+
+> [!WARNING]
+> **Short words (2–3 chars)** are hard to judge without context. `पाज`, `पूछन` could be valid or truncated. These will be MEDIUM or LOW confidence.

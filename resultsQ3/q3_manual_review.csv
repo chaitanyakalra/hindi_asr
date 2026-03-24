@@ -1,0 +1,41 @@
+﻿word,system_label,manual_label,notes,system_correct
+शिछक,correct_spelling,incorrect_spelling,Misspelling of शिक्षक (teacher),False
+फिल्फाल,correct_spelling,incorrect_spelling,Misspelling of फिलहाल (currently),False
+रिटीसा,correct_spelling,incorrect_spelling,Likely garbled / proper noun not recognized,False
+छाह,incorrect_spelling,correct_spelling,Valid word: छाँह (shade),False
+हांकेय,correct_spelling,incorrect_spelling,Garbled — possibly हॉकी mis-transcribed,False
+गिल्ली,correct_spelling,correct_spelling,Game term — valid word,True
+धाग,incorrect_spelling,correct_spelling,Colloquial truncation of धागा,False
+मोहल्ले,correct_spelling,correct_spelling,मोहल्ला plural — valid,True
+परफिडेंट,correct_spelling,incorrect_spelling,Mis-transcription of confident,False
+चाबलिश,correct_spelling,incorrect_spelling,Garbled / not recognized,False
+सनग्लासेज,correct_spelling,correct_spelling,Transliterated sunglasses,True
+गड़,incorrect_spelling,correct_spelling,Valid word (as in गड़बड़),False
+बीसीसीएल,correct_spelling,correct_spelling,BCCL acronym,True
+महत्वकांक्षा,correct_spelling,incorrect_spelling,Misspelling of महत्त्वाकांक्षा,False
+बिलेंश,correct_spelling,incorrect_spelling,Garbled / not recognized,False
+मनमोहक,correct_spelling,correct_spelling,Valid Hindi word,True
+पीरियडस,correct_spelling,correct_spelling,Transliterated periods,True
+पोट्टास,correct_spelling,incorrect_spelling,Garbled / mis-transcription,False
+इंतिजाम,correct_spelling,correct_spelling,"Urdu borrowing, common in Hindi",True
+स्पोज्ड,correct_spelling,incorrect_spelling,Mis-transcription of supposed,False
+बिडकुल्ला,correct_spelling,incorrect_spelling,Garbled / mis-transcription,False
+एक्ट्री,correct_spelling,incorrect_spelling,Unusual form for actress,False
+हुआब,correct_spelling,incorrect_spelling,Garbled — not recognized,False
+इकजेक्टली,correct_spelling,correct_spelling,Transliterated exactly,True
+आर्खेलोजिस्ट,correct_spelling,correct_spelling,Transliterated archaeologist,True
+मशीनकरण,correct_spelling,correct_spelling,Mechanization — valid compound,True
+सदिक,correct_spelling,correct_spelling,Proper noun / Urdu borrowing,True
+रम्मी,correct_spelling,correct_spelling,Rummy — transliterated,True
+तारीब,correct_spelling,incorrect_spelling,Misspelling of तरीके / तारीफ,False
+ऐक्टिविटीज़,correct_spelling,correct_spelling,Transliterated activities,True
+ह्यूमनबिल्टी,correct_spelling,incorrect_spelling,Non-standard compound transliteration,False
+बंदोबस्त,correct_spelling,correct_spelling,"Persian-origin, very common in Hindi",True
+अमरनाद,correct_spelling,correct_spelling,Proper noun variant,True
+रिकॉग्नाइज,correct_spelling,correct_spelling,Transliterated recognise,True
+आँँहा,correct_spelling,correct_spelling,Interjection — valid,True
+माटम,correct_spelling,incorrect_spelling,Likely mis-transcription of मातम,False
+अनप्लॅन्ड,correct_spelling,correct_spelling,Transliterated unplanned,True
+प्रार्थनाएं,correct_spelling,correct_spelling,Prayers plural — valid,True
+अलादीन,correct_spelling,correct_spelling,Aladdin — proper noun,True
+पत्री,correct_spelling,correct_spelling,Valid Hindi word,True
