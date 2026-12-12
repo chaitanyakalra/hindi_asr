@@ -1,92 +1,60 @@
-# Hindi ASR Fine-tuning Pipeline
+# Hindi Speech Recognition and Evaluation
 
-Fine-tune `openai/whisper-small` on the JoshTalks Hindi dataset and evaluate on FLEURS.
+A collection of experiments for Hindi automatic speech recognition (ASR), from fine-tuning Whisper to analyzing transcripts and comparing evaluation methods. The project combines model training with text cleanup, spelling classification, and word error analysis.
+
+## What is included
+
+- **Speech recognition:** prepare segmented Hindi audio and fine-tune `openai/whisper-small`.
+- **Evaluation and error analysis:** compare baseline and fine-tuned predictions on the Hindi FLEURS test set, then sample and categorize errors.
+- **Transcript cleanup:** explore post-processing of ASR predictions in `transcript_cleanup.ipynb`.
+- **Spelling classification:** apply dictionary and rule-based checks to Hindi words, with confidence labels for review.
+- **Alternative WER evaluation:** compare standard word error rate (WER) with a lattice-based variant that accepts observed alternatives.
+
+## Reported experiment
+
+The checked-in [`results/experiment_summary.json`](results/experiment_summary.json) reports a baseline WER of **85.37%** and a fine-tuned WER of **39.13%** (a **54.2% relative reduction**). These are results from the saved experiment, not a guarantee of performance on other data. See the notebooks and prediction files for the experiment details.
+
+The lattice-based score is exploratory: the lattice is built from model outputs, including the outputs being evaluated. An accepted alternative is therefore not necessarily a correct transcription, and the resulting score should not be treated as standard WER or an independent assessment.
+
+## Repository guide
+
+| Files | Purpose |
+| --- | --- |
+| `1_preprocess.py` through `4_error_analysis.py` | Data preparation, training, evaluation, and error analysis |
+| `speech_recognition.ipynb` | Fine-tuning and evaluation experiment |
+| `transcript_cleanup.ipynb` | Transcript cleanup experiment |
+| `spelling_classifier.py`, `spelling_classification.ipynb` | Hindi spelling classification |
+| `lattice_wer.py`, `lattice_evaluation.ipynb` | Lattice-based evaluation experiment |
+| `results/experiment_summary.json` | Saved summary of the fine-tuning experiment |
+| `Unique Words Data.xlsx`, `evaluation_data.xlsx` | Inputs for the spelling and lattice experiments |
 
 ## Setup
 
+From the repository directory, install the Python dependencies:
+
 ```bash
-cd C:\Users\chiat\Documents\GitHub\hindi_asr
+python -m venv .venv
+# Activate the virtual environment, then:
 pip install -r requirements.txt
 ```
 
-## Run Order
+Training is computationally intensive; a CUDA GPU is recommended. Downloading models, datasets, and source audio requires network access. The notebooks contain Kaggle-specific paths and may need changes for another environment.
 
-### Step 1 — Preprocess
-Downloads audio + transcription JSON from GCP, segments into utterance clips,
-normalises text, saves train/val splits.
+## Fine-tuning pipeline
 
-```bash
-python 1_preprocess.py \
-  --xlsx "C:/Users/chiat/Downloads/FT Data.xlsx" \
-  --out_dir "./data/processed"
-```
-**Output:** `./data/processed/train.jsonl`, `val.jsonl`, and WAV clips in `./data/processed/clips/`
-
----
-
-### Step 2 — Fine-tune
-Fine-tunes Whisper-small on the processed data. Needs a GPU (CUDA).
-On CPU it will run but take very long — use Google Colab or Kaggle if no local GPU.
+The preprocessing script expects an Excel file with `recording_id`, `user_id`, `rec_url_gcp`, and `transcription_url_gcp` columns. Audio and timestamped transcripts must be accessible at the supplied URLs. URLs must point directly to the audio and transcript files.
 
 ```bash
-python 2_finetune.py \
-  --data_dir "./data/processed" \
-  --out_dir  "./models/whisper-small-hi"
-```
-**Output:** Best checkpoint at `./models/whisper-small-hi/best/`
-
----
-
-### Step 3 — Evaluate
-Evaluates both the pretrained baseline and your fine-tuned model on FLEURS Hindi test.
-Writes **real WER numbers** back into `FT Result.xlsx`.
-
-```bash
-python 3_evaluate.py \
-  --ft_model    "./models/whisper-small-hi/best" \
-  --result_xlsx "C:/Users/chiat/Downloads/FT Result.xlsx" \
-  --out_dir     "./results"
-```
-**Output:** `baseline_predictions.csv`, `finetuned_predictions.csv`, updated `FT Result.xlsx`
-
----
-
-### Step 4 — Error Analysis
-Stratified-samples 25 error utterances, auto-labels categories, prints taxonomy.
-
-```bash
-python 4_error_analysis.py \
-  --predictions "./results/finetuned_predictions.csv" \
-  --out_dir     "./results"
-```
-**Output:** `error_sample_25.csv`, `taxonomy.json`
-
----
-
-## File Structure
-```
-hindi_asr/
-├── requirements.txt
-├── 1_preprocess.py
-├── 2_finetune.py
-├── 3_evaluate.py
-├── 4_error_analysis.py
-├── data/
-│   └── processed/
-│       ├── train.jsonl
-│       ├── val.jsonl
-│       └── clips/          ← segmented WAV files
-├── models/
-│   └── whisper-small-hi/
-│       └── best/           ← fine-tuned checkpoint
-└── results/
-    ├── baseline_predictions.csv
-    ├── finetuned_predictions.csv
-    ├── error_sample_25.csv
-    └── taxonomy.json
+python 1_preprocess.py --xlsx "path/to/training-data.xlsx" --out_dir ./data/processed
+python 2_finetune.py --data_dir ./data/processed --out_dir ./models/whisper-small-hi
+python 3_evaluate.py --ft_model ./models/whisper-small-hi/best --result_xlsx "path/to/results.xlsx" --out_dir ./results
+python 4_error_analysis.py --predictions ./results/finetuned_predictions.csv --out_dir ./results
 ```
 
-## Notes
-- Step 1 downloads ~20 GB of audio from GCP — run on a stable connection.
-- Step 2 takes ~3–5 hours on a single A100; ~12 hours on a T4 (Colab free).
-- If you don't have a GPU locally, upload the processed data to Google Colab and run `2_finetune.py` there, then download the `best/` checkpoint back here.
+The evaluation script modifies the supplied results workbook: it looks for cells containing baseline or fine-tuned labels and writes WER values in adjacent cells. Supply a suitable existing workbook and keep a copy if needed.
+
+The source training spreadsheet, audio clips, and trained checkpoint are not included in this repository. Generate the JSONL manifests with accessible data before training. Dataset access and permission to use or redistribute its contents must be verified separately.
+
+## Other experiments
+
+Run the spelling classifier from the repository directory with `python spelling_classifier.py`; it reads `Unique Words Data.xlsx` and writes results to `results/`. Run `python lattice_wer.py` to evaluate the included `evaluation_data.xlsx` workbook. The corresponding notebooks provide additional context. These scripts use fixed input paths, so update the code if your files are elsewhere.

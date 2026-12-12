@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+models/
+data/
+results/*
+!results/experiment_summary.json
+resultsQ*/
+tmp_*
+fix_*.py
+converstion.py
+q*-*.ipynb
+q*_*.py
+q*-implementation-plan
+q*.log
+Question 4.xlsx
+New_Task Assignment*.pdf
+validate_q4.py

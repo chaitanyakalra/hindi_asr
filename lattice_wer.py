@@ -1,5 +1,5 @@
 """
-q4_lattice_wer.py
+lattice_wer.py
 =================
 Lattice-based ASR Evaluation for Hindi transcripts.
 
@@ -10,7 +10,7 @@ Implements:
   - compute_standard_wer() : baseline WER via edit distance
   - compute_lattice_wer()  : modified WER where a word is correct if it appears in its bin
 
-Author: Q4 Implementation
+
 """
 
 import re
@@ -450,11 +450,11 @@ def summary_table(results_df: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     import os, sys
 
-    XLSX = "Question 4.xlsx"
-    OUT_DETAIL  = "resultsQ4/q4_per_segment_results.csv"
-    OUT_SUMMARY = "resultsQ4/q4_model_comparison.csv"
+    XLSX = "evaluation_data.xlsx"
+    OUT_DETAIL  = "results/lattice_per_segment.csv"
+    OUT_SUMMARY = "results/lattice_model_comparison.csv"
 
-    os.makedirs("resultsQ4", exist_ok=True)
+    os.makedirs("results", exist_ok=True)
 
     print("Loading and evaluating…")
     results = run_evaluation(XLSX, majority_threshold=3)

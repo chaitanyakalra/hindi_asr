@@ -128,15 +128,11 @@ def main(xlsx_path: str, out_dir: str):
 
     for _, row in tqdm(df.iterrows(), total=len(df), desc="Processing recordings"):
         rec_id    = row["recording_id"]
-        # The data was moved from 'joshtalks-data-collection/hq_data/hi/' to 'upload_goai/'
         raw_audio_url = row["rec_url_gcp"]
         raw_trans_url = row["transcription_url_gcp"]
 
-        old_base = "joshtalks-data-collection/hq_data/hi/"
-        new_base = "upload_goai/"
-
-        audio_url = raw_audio_url.replace(old_base, new_base)
-        trans_url = raw_trans_url.replace(old_base, new_base)
+        audio_url = raw_audio_url
+        trans_url = raw_trans_url
 
         try:
             trans_json = fetch_json(trans_url)

@@ -1,5 +1,5 @@
 """
-Q3 Hindi Spelling Classifier
+Hindi Spelling Classifier
 ==============================
 5-layer pipeline to classify 177,508 unique Hindi words as
 'correct_spelling' or 'incorrect_spelling' with a confidence score.
@@ -327,7 +327,7 @@ def classify_word(word: str):
 
 def main():
     input_path  = Path('Unique Words Data.xlsx')
-    out_dir     = Path('resultsQ3')
+    out_dir     = Path('results')
     out_dir.mkdir(exist_ok=True)
 
     print('Reading Excel file…')
@@ -367,8 +367,8 @@ def main():
     print('=' * 50)
 
     # ---- Save results ----
-    csv_path = out_dir / 'q3_spelling_results.csv'
-    bom_path = out_dir / 'q3_spelling_results_bom.csv'
+    csv_path = out_dir / 'spelling_results.csv'
+    bom_path = out_dir / 'spelling_results_bom.csv'
     df_out.to_csv(csv_path, index=False, encoding='utf-8')
     df_out.to_csv(bom_path, index=False, encoding='utf-8-sig')
     print(f'\n  Results (UTF-8):      {csv_path}')
@@ -378,7 +378,7 @@ def main():
     low_df = df_out[df_out['confidence'] == 'low'].sample(
         min(50, (df_out['confidence'] == 'low').sum()), random_state=42
     )
-    low_path = out_dir / 'q3_low_confidence_sample.csv'
+    low_path = out_dir / 'low_confidence_sample.csv'
     low_df.to_csv(low_path, index=False, encoding='utf-8-sig')
     print(f'  Low-confidence sample: {low_path}')
 

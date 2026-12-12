@@ -1,7 +1,7 @@
-"""Validate q4_lattice_wer.py from within the project directory."""
+"""Validate lattice_wer.py from within the project directory."""
 import sys, traceback
 
-from q4_lattice_wer import (
+from lattice_wer import (
     normalize_tokens, align_sequences, build_lattice,
     compute_standard_wer, compute_lattice_wer, run_evaluation, summary_table
 )
@@ -58,7 +58,7 @@ except Exception as e:
 
 # Test 6: full pipeline
 try:
-    results = run_evaluation('Question 4.xlsx', majority_threshold=3)
+    results = run_evaluation('evaluation_data.xlsx', majority_threshold=3)
     assert len(results) == 276, f"Expected 276 rows, got {len(results)}"
     summ = summary_table(results)
     assert len(summ) == 6, f"Expected 6 models, got {len(summ)}"
@@ -74,8 +74,8 @@ else:
     sys.exit(1)
 
 # Print final table
-from q4_lattice_wer import run_evaluation, summary_table
-results = run_evaluation('Question 4.xlsx')
+from lattice_wer import run_evaluation, summary_table
+results = run_evaluation('evaluation_data.xlsx')
 summ = summary_table(results)
 print()
 print("=== Final Model Comparison Table ===")
