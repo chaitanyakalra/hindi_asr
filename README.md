@@ -1,6 +1,6 @@
 # Hindi Speech Recognition and Evaluation
 
-A collection of experiments for Hindi automatic speech recognition (ASR), from fine-tuning Whisper to analyzing transcripts and comparing evaluation methods. The project combines model training with text cleanup, spelling classification, and word error analysis.
+A collection of experiments for Hindi automatic speech recognition (ASR), from fine-tuning Whisper to analyzing transcripts and comparing evaluation methods. The project combines model training with text cleanup, spelling classification, and word error analysis. Read the [experiment report](docs/experiment-report.md) for methodology, results, and limitations.
 
 ## What is included
 
@@ -12,7 +12,7 @@ A collection of experiments for Hindi automatic speech recognition (ASR), from f
 
 ## Reported experiment
 
-The checked-in [`results/experiment_summary.json`](results/experiment_summary.json) reports a baseline WER of **85.37%** and a fine-tuned WER of **39.13%** (a **54.2% relative reduction**). These are results from the saved experiment, not a guarantee of performance on other data. See the notebooks and prediction files for the experiment details.
+The checked-in [`results/experiment_summary.json`](results/experiment_summary.json) reports a baseline WER of **85.37%** and a fine-tuned WER of **39.13%** (a **54.2% relative reduction**). These figures are reported results and have not been independently reproduced. A review found discrepancies in the archived evaluation artifacts; see the [experiment report](docs/experiment-report.md) for details and limitations.
 
 The lattice-based score is exploratory: the lattice is built from model outputs, including the outputs being evaluated. An accepted alternative is therefore not necessarily a correct transcription, and the resulting score should not be treated as standard WER or an independent assessment.
 
@@ -26,6 +26,7 @@ The lattice-based score is exploratory: the lattice is built from model outputs,
 | `spelling_classifier.py`, `spelling_classification.ipynb` | Hindi spelling classification |
 | `lattice_wer.py`, `lattice_evaluation.ipynb` | Lattice-based evaluation experiment |
 | `results/experiment_summary.json` | Saved summary of the fine-tuning experiment |
+| `docs/experiment-report.md` | Methods, reported results, and reproducibility limitations |
 | `Unique Words Data.xlsx`, `evaluation_data.xlsx` | Inputs for the spelling and lattice experiments |
 
 ## Setup
